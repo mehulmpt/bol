@@ -1,9 +1,9 @@
 {
-	"version": "0.1.10",
-	"build": 11,
-	"url": "https://dl.agentbol.com/Bol-0.1.10.dmg",
-	"sha256": "1e0a9507def27c54d3c33dc73f3f217ff85fd37d1834732732e26e0ffbbf3609",
+	"version": "0.1.11",
+	"build": 12,
+	"url": "https://dl.agentbol.com/Bol-0.1.11.dmg",
+	"sha256": "ce7609763d7e29b98dd71d5c38e5dd7857d4e6ddb2943a6354cc695f3d3efd25",
 	"minimumSystemVersion": "13.0",
-	"releasedAt": "2026-11-26T16:57:36.405Z",
-	"notes": "Fixes a freeze when you start talking right after your headphones, speakers or mic change."
+	"releasedAt": "2026-12-06T14:51:27.513Z",
+	"notes": "Fixes Bol using CPU in the background after the voice bar hides."
 }
