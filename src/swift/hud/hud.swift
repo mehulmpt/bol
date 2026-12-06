@@ -47,6 +47,10 @@ final class HUDModel: ObservableObject {
 	@Published var isVisible = false {
 		didSet { if isVisible != oldValue { onVisibilityChange?(isVisible) } }
 	}
+	/// The panel is ordered in. While it's out, the bar leaves the view tree: SwiftUI keeps running
+	/// `TimelineView(.animation)` and repeating symbol effects in an ordered-out window, redrawing
+	/// every frame for nothing (Bol sat at 10–20% CPU idle). The live panel clears it on init.
+	@Published var isOnScreen = true
 	/// Fired when the bar appears or goes away (the controller captures Esc while it's up).
 	var onVisibilityChange: ((Bool) -> Void)?
 	@Published var isHovering = false
@@ -94,17 +98,23 @@ struct HUDView: View {
 		// The panel is a transparent canvas; the bar is anchored to its bottom edge.
 		VStack(spacing: 0) {
 			Spacer(minLength: 0)
-			Bar(model: model)
-				.scaleEffect(model.isVisible ? 1 : 0.94, anchor: .bottom)
-				.opacity(model.isVisible ? 1 : 0)
-				.offset(y: model.isVisible ? 0 : 14)
-				.animation(
-					isReducingMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.8),
-					value: model.isVisible)
+			if model.isOnScreen {
+				bar
+			}
 		}
 		.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
 		.padding(.bottom, bottomInset)
 		.environment(\.colorScheme, .dark)
+	}
+
+	private var bar: some View {
+		Bar(model: model)
+			.scaleEffect(model.isVisible ? 1 : 0.94, anchor: .bottom)
+			.opacity(model.isVisible ? 1 : 0)
+			.offset(y: model.isVisible ? 0 : 14)
+			.animation(
+				isReducingMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.8),
+				value: model.isVisible)
 	}
 }
 
@@ -941,6 +951,7 @@ final class HUD {
 		host.frame = NSRect(origin: .zero, size: Self.canvas)
 		host.autoresizingMask = [.width, .height]
 		panel.contentView = host
+		model.isOnScreen = false
 		startDragMonitor()
 	}
 
@@ -1102,6 +1113,7 @@ final class HUD {
 		case .listening, .dictating, .transcribing, .thinking, .looking, .speaking, .dropZone: model.deadline = nil
 		}
 		if !panel.isVisible {
+			model.isOnScreen = true
 			position()
 			panel.orderFrontRegardless()
 			DispatchQueue.main.async { self.model.isVisible = true }
@@ -1137,6 +1149,7 @@ final class HUD {
 		let w = DispatchWorkItem { [weak self] in
 			guard let self, !self.model.isVisible else { return }
 			self.panel.orderOut(nil)
+			self.model.isOnScreen = false
 			self.stopTracking()
 			self.model.isHovering = false
 		}
