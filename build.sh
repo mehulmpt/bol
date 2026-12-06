@@ -41,7 +41,9 @@ for ARCH in "${ARCHS[@]}"; do
     echo "✘ Swift build failed ($ARCH)"
     exit 1
   fi
-  SLICES+=("$(swift build -c release "${TRIPLE[@]}" --show-bin-path)/Bol")
+  # Copy the slice out now: newer SwiftPM gives every --triple the same bin path, so the next build overwrites it.
+  cp "$(swift build -c release "${TRIPLE[@]}" --show-bin-path)/Bol" "$ROOT/build/Bol-$ARCH"
+  SLICES+=("$ROOT/build/Bol-$ARCH")
 done
 BIN="$ROOT/build/Bol"
 lipo -create "${SLICES[@]}" -output "$BIN"
